@@ -1,0 +1,374 @@
+"use client";
+import { useState, useEffect } from "react";
+
+const C = {
+  bg: "#050810", bg2: "#080d1a", surface: "#0d1526", border: "#1a2540",
+  accent: "#00d4ff", accent2: "#7c3aed", accent3: "#f59e0b",
+  text: "#e8edf5", muted: "#8892a4",
+};
+const syne = "'Syne', sans-serif";
+const dm = "'DM Sans', sans-serif";
+
+const skills = {
+  Backend: ["Node.js", "Express.js", "TypeScript", "PostGraphile", "REST APIs", "DDD Architecture"],
+  Frontend: ["React.js", "Next.js", "TypeScript", "Redux", "Redux Toolkit", "Material UI", "Tailwind CSS", "Vite"],
+  Database: ["PostgreSQL", "MongoDB"],
+  "Integrations & Tools": ["RabbitMQ", "Redis", "Socket.IO", "SSE", "JWT", "Cloudinary", "Stripe", "Razorpay"],
+  "DevOps & Cloud": ["Docker", "NGINX", "AWS EC2", "Route53", "Cloudflare", "GitHub Actions"],
+};
+
+const experience = [
+  {
+    role: "Software Engineer",
+    company: "Packapeer Academy Pvt. Ltd.",
+    location: "Bangalore",
+    period: "Oct 2024 – April 2026",
+    points: [
+      "Full-stack development of scalable enterprise-grade web apps with TypeScript, React, Node.js, PostgreSQL.",
+      "Designed PostgreSQL schemas with complex functions, views, CTEs, and advanced SQL techniques.",
+      "Built and maintained backend APIs using Node.js, Express, and PostGraphile with modular architecture.",
+      "Developed interactive UI components with React and Material UI following Atomic Design patterns.",
+      "Integrated RabbitMQ for inter-service communication with producers, consumers, retry & DLQ mechanisms.",
+      "Improved security with nonce mechanisms and rate limiting across application modules.",
+      "Worked on enterprise ERP platform — student tools, employee portal, finance apps, and LMS.",
+    ],
+  },
+];
+
+const projects = [
+  {
+    name: "ELEARN",
+    subtitle: "Learning Platform",
+    description: "A scalable full-stack learning platform offering video-based courses, live tutor interaction, and personalized progress tracking with real-time communication.",
+    tech: ["TypeScript", "Node.js", "Express", "React", "MongoDB", "Redis", "Socket.IO", "Stripe", "Tailwind"],
+    features: [
+      "Real-time chat & video communication for virtual classrooms",
+      "JWT + Google OAuth 2.0 + OTP-based authentication",
+      "Stripe payment processing with transactional workflows",
+      "Course management, enrollment, reviews & progress tracking",
+    ],
+    live: process.env.NEXT_PUBLIC_ELEARN_LIVE_URL ?? "#",
+    github: process.env.NEXT_PUBLIC_ELEARN_GITHUB_URL ?? "#",
+    color: "#00d4ff", icon: "🎓",
+  },
+  {
+    name: "GEAR4RIDERS",
+    subtitle: "E-Commerce Platform",
+    description: "A full-stack e-commerce platform for purchasing riding gear with complete user and admin management, multiple payment methods and advanced features.",
+    tech: ["Node.js", "Express", "MongoDB", "EJS", "JavaScript", "Bootstrap", "Razorpay"],
+    features: [
+      "Product catalog, cart, wishlist & order tracking",
+      "Session auth, OTP verification & password recovery",
+      "Multi-payment: COD, Razorpay, wallet transactions",
+      "Coupon system, referral program, return/refund workflows",
+    ],
+    live: process.env.NEXT_PUBLIC_GEAR4RIDERS_LIVE_URL ?? "#",
+    github: process.env.NEXT_PUBLIC_GEAR4RIDERS_GITHUB_URL ?? "#",
+    color: "#f59e0b", icon: "🏍️",
+  },
+];
+
+const miniProjects = [
+  { name: "Note Zipper", description: "MERN stack note application with authentication and full CRUD operations.", tech: ["MongoDB", "Express", "React", "Node.js"], icon: "📝", github: process.env.NEXT_PUBLIC_NOTE_ZIPPER_GITHUB_URL ?? "#" },
+  { name: "CRUD App", description: "User management system with robust authentication and authorization using MERN stack.", tech: ["MongoDB", "Express", "React", "Node.js"], icon: "👥", github: process.env.NEXT_PUBLIC_CRUD_APP_GITHUB_URL ?? "#" },
+  { name: "Nalanda LMS", description: "Library management with book CRUD, borrowing/return features using GraphQL.", tech: ["GraphQL", "Node.js", "MongoDB"], icon: "📚", github: process.env.NEXT_PUBLIC_NALANDA_LMS_GITHUB_URL ?? "#" },
+  { name: "Taskify", description: "Task management app with assignment, priority tracking, and project management.", tech: ["MongoDB", "Express", "React", "Node.js"], icon: "✅", github: process.env.NEXT_PUBLIC_TASKIFY_GITHUB_URL ?? "#" },
+];
+
+function SectionHeader({ eyebrow, title, highlight }: { eyebrow: string; title: string; highlight: string }) {
+  return (
+    <div style={{ marginBottom: 64 }}>
+      <div style={{ width: 48, height: 3, background: `linear-gradient(90deg, ${C.accent}, ${C.accent2})`, borderRadius: 2, marginBottom: 12 }} />
+      <p style={{ fontFamily: dm, fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", color: C.accent, textTransform: "uppercase", marginBottom: 12 }}>{eyebrow}</p>
+      <h2 style={{ fontFamily: syne, fontSize: "clamp(32px,4vw,52px)", fontWeight: 800, color: C.text, letterSpacing: "-0.02em" }}>
+        {title} <span className="gradient-text">{highlight}</span>
+      </h2>
+    </div>
+  );
+}
+
+function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", fn);
+    return () => window.removeEventListener("scroll", fn);
+  }, []);
+  return (
+    <nav style={{
+      position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
+      background: scrolled ? "rgba(5,8,16,0.96)" : "transparent",
+      backdropFilter: scrolled ? "blur(20px)" : "none",
+      borderBottom: scrolled ? `1px solid ${C.border}` : "none",
+      transition: "all 0.3s",
+    }}>
+      <div style={{ maxWidth: 1152, margin: "0 auto", padding: "16px 32px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <span style={{ fontFamily: syne, fontSize: 22, fontWeight: 800, color: C.accent }}>RKT<span style={{ color: C.text }}>.</span></span>
+        <div style={{ display: "flex", gap: 36, alignItems: "center" }}>
+          {["About", "Skills", "Experience", "Projects", "Contact"].map(l => (
+            <a key={l} href={`#${l.toLowerCase()}`} style={{ color: C.muted, fontFamily: dm, fontSize: 14, fontWeight: 500, textDecoration: "none", transition: "color 0.2s" }}
+              onMouseEnter={e => (e.currentTarget.style.color = C.accent)}
+              onMouseLeave={e => (e.currentTarget.style.color = C.muted)}>{l}</a>
+          ))}
+          <a href="mailto:rishikt8465@gmail.com" style={{ padding: "9px 22px", borderRadius: 999, fontFamily: dm, fontSize: 13, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>Hire Me</a>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function Hero() {
+  return (
+    <section id="about" className="hero-grid" style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", overflow: "hidden", background: C.bg }}>
+      {/* Orbs */}
+      <div style={{ position: "absolute", width: 500, height: 500, top: "10%", left: "-150px", borderRadius: "50%", background: C.accent, filter: "blur(100px)", opacity: 0.12, pointerEvents: "none" }} />
+      <div style={{ position: "absolute", width: 400, height: 400, bottom: "10%", right: "-100px", borderRadius: "50%", background: C.accent2, filter: "blur(100px)", opacity: 0.1, pointerEvents: "none" }} />
+
+      <div style={{ maxWidth: 1152, margin: "0 auto", padding: "130px 32px 80px", display: "grid", gridTemplateColumns: "1fr auto", gap: 80, alignItems: "center", position: "relative", zIndex: 1, width: "100%" }}>
+        <div>
+          <span className="availability-tag">Available for opportunities</span>
+          <h1 style={{ fontFamily: syne, fontSize: "clamp(52px,7vw,88px)", fontWeight: 800, lineHeight: 1.02, margin: "24px 0 16px", letterSpacing: "-0.03em" }}>
+            <span style={{ color: C.text }}>Rishikesh</span><br />
+            <span className="gradient-text">K T</span>
+          </h1>
+          <p style={{ fontFamily: syne, fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", color: C.accent, textTransform: "uppercase", marginBottom: 20 }}>MERN Stack Developer</p>
+          <p style={{ fontFamily: dm, fontSize: 15, lineHeight: 1.8, color: C.muted, maxWidth: 460, marginBottom: 40 }}>
+            Full-Stack Engineer with 2+ years building scalable web applications. Specializing in TypeScript, Node.js, React, and PostgreSQL with a focus on clean architecture and exceptional UX.
+          </p>
+          <div style={{ display: "flex", gap: 16, marginBottom: 40, flexWrap: "wrap" }}>
+            <a href="#projects" style={{ padding: "13px 30px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>View Projects →</a>
+            <a href="#contact" style={{ padding: "13px 30px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", textDecoration: "none" }}>Get In Touch</a>
+          </div>
+          <div style={{ display: "flex", gap: 28 }}>
+            {[
+            { l: "GitHub", h: process.env.NEXT_PUBLIC_GITHUB_URL ?? "#" },
+            { l: "LinkedIn", h: process.env.NEXT_PUBLIC_LINKEDIN_URL ?? "#" },
+            { l: `+${process.env.NEXT_PUBLIC_PHONE ?? "91 9567869213"}`, h: `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+919567869213"}` },
+          ].map(s => (
+              <a key={s.l} href={s.h} target="_blank" rel="noopener noreferrer" style={{ fontFamily: dm, fontSize: 13, color: C.muted, textDecoration: "none", fontWeight: 500 }}
+                onMouseEnter={e => (e.currentTarget.style.color = C.accent)}
+                onMouseLeave={e => (e.currentTarget.style.color = C.muted)}>{s.l}</a>
+            ))}
+          </div>
+        </div>
+
+        {/* Profile card */}
+        <div className="animate-float" style={{ width: 290, flexShrink: 0 }}>
+          <div style={{ position: "relative", height: 360, borderRadius: 24, background: `linear-gradient(135deg, rgba(0,212,255,0.1), rgba(124,58,237,0.07))`, border: `1px solid rgba(0,212,255,0.18)`, overflow: "hidden" }}>
+            <div style={{ position: "absolute", inset: 12, borderRadius: 16, background: "rgba(13,21,38,0.85)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 }}>
+              <div style={{ width: 88, height: 88, borderRadius: "50%", background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36, fontWeight: 800, fontFamily: syne, color: "#fff" }}>R</div>
+              <div style={{ textAlign: "center" }}>
+                <p style={{ fontFamily: syne, fontWeight: 700, fontSize: 17, color: C.text }}>Rishikesh K T</p>
+                <p style={{ fontFamily: dm, fontSize: 12, color: C.muted, marginTop: 4 }}>Full-Stack Engineer • Kerala, IN</p>
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", padding: "0 12px" }}>
+                {["TypeScript", "React", "Node.js"].map(t => (
+                  <span key={t} className="tech-tag" style={{ background: `${C.accent}15`, border: `1px solid ${C.accent}40`, color: C.accent }}>{t}</span>
+                ))}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 18px", borderRadius: 999, background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.2)", color: C.accent, fontFamily: dm, fontSize: 12, fontWeight: 600 }}>
+                <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#4ade80", display: "inline-block" }} />
+                2+ Years Experience
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ position: "absolute", bottom: 36, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, color: C.muted }}>
+        <span style={{ fontFamily: dm, fontSize: 11, letterSpacing: "0.1em" }}>SCROLL</span>
+        <div style={{ width: 1, height: 44, background: `linear-gradient(180deg, ${C.accent}, transparent)` }} />
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  return (
+    <section id="skills" style={{ padding: "100px 0", background: C.bg2, position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", width: 400, height: 400, top: "-100px", right: "-100px", borderRadius: "50%", background: C.accent2, filter: "blur(100px)", opacity: 0.06, pointerEvents: "none" }} />
+      <div style={{ maxWidth: 1152, margin: "0 auto", padding: "0 32px" }}>
+        <SectionHeader eyebrow="Technical Expertise" title="Skills &" highlight="Technologies" />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 24 }}>
+          {Object.entries(skills).map(([cat, items]) => (
+            <div key={cat} className="card-hover" style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "28px 28px 24px" }}>
+              <h3 style={{ fontFamily: dm, fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", color: C.accent, textTransform: "uppercase", marginBottom: 18 }}>{cat}</h3>
+              {/* KEY FIX: explicit flex container with gap */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                {items.map(s => (
+                  <span key={s} className="skill-badge">{s}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Experience() {
+  return (
+    <section id="experience" style={{ padding: "100px 0", background: C.bg, position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", width: 500, height: 500, bottom: "-150px", left: "-150px", borderRadius: "50%", background: C.accent, filter: "blur(120px)", opacity: 0.05, pointerEvents: "none" }} />
+      <div style={{ maxWidth: 1152, margin: "0 auto", padding: "0 32px" }}>
+        <SectionHeader eyebrow="Where I've Worked" title="Work" highlight="Experience" />
+        {experience.map(job => (
+          <div key={job.company} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "44px 44px 44px 48px", position: "relative", overflow: "hidden" }}>
+            <div style={{ position: "absolute", top: 0, left: 0, width: 4, height: "100%", background: `linear-gradient(180deg, ${C.accent}, ${C.accent2})`, borderRadius: "20px 0 0 20px" }} />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 32, gap: 16, flexWrap: "wrap" }}>
+              <div>
+                <h3 style={{ fontFamily: syne, fontSize: 26, fontWeight: 800, color: C.text, marginBottom: 6 }}>{job.role}</h3>
+                <p style={{ fontFamily: dm, fontSize: 15, fontWeight: 600, color: C.accent, marginBottom: 4 }}>{job.company}</p>
+                <p style={{ fontFamily: dm, fontSize: 13, color: C.muted }}>{job.location}</p>
+              </div>
+              <span style={{ padding: "8px 20px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.22)", color: C.accent, fontFamily: dm, whiteSpace: "nowrap" }}>{job.period}</span>
+            </div>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+              {job.points.map((p, i) => (
+                <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: i < job.points.length - 1 ? 14 : 0 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.accent, flexShrink: 0, marginTop: 8 }} />
+                  <span style={{ fontFamily: dm, fontSize: 14, lineHeight: 1.75, color: C.muted }}>{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProjectCard({ p }: { p: typeof projects[0] }) {
+  return (
+    <div className="card-hover" style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, overflow: "hidden" }}>
+      <div style={{ padding: 32, background: `linear-gradient(135deg, ${p.color}16, ${p.color}06)`, borderBottom: `1px solid ${C.border}` }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
+          <span style={{ fontSize: 42 }}>{p.icon}</span>
+          <div style={{ display: "flex", gap: 10 }}>
+            {[{ label: "Live ↗", href: p.live }, { label: "GitHub ↗", href: p.github }].map(btn => (
+              <a key={btn.label} href={btn.href} target="_blank" rel="noopener noreferrer" style={{ padding: "7px 15px", borderRadius: 9, fontSize: 12, fontWeight: 600, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.18)", textDecoration: "none", fontFamily: dm }}>{btn.label}</a>
+            ))}
+          </div>
+        </div>
+        <p style={{ fontFamily: dm, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: p.color, textTransform: "uppercase", marginBottom: 8 }}>{p.subtitle}</p>
+        <h3 style={{ fontFamily: syne, fontSize: 28, fontWeight: 800, color: "#fff" }}>{p.name}</h3>
+      </div>
+      <div style={{ padding: 32 }}>
+        <p style={{ fontFamily: dm, fontSize: 14, lineHeight: 1.8, color: C.muted, marginBottom: 24 }}>{p.description}</p>
+        <ul style={{ listStyle: "none", padding: 0, marginBottom: 24 }}>
+          {p.features.map((f, i) => (
+            <li key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: i < p.features.length - 1 ? 12 : 0 }}>
+              <span style={{ width: 6, height: 6, borderRadius: "50%", background: p.color, flexShrink: 0, marginTop: 8 }} />
+              <span style={{ fontFamily: dm, fontSize: 13, lineHeight: 1.65, color: C.text }}>{f}</span>
+            </li>
+          ))}
+        </ul>
+        {/* Tech tags with explicit flex */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          {p.tech.map(t => (
+            <span key={t} className="tech-tag" style={{ background: `${p.color}15`, border: `1px solid ${p.color}40`, color: p.color }}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Projects() {
+  return (
+    <section id="projects" style={{ padding: "100px 0", background: C.bg2 }}>
+      <div style={{ maxWidth: 1152, margin: "0 auto", padding: "0 32px" }}>
+        <SectionHeader eyebrow="What I've Built" title="Featured" highlight="Projects" />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(500px, 1fr))", gap: 32, marginBottom: 88 }}>
+          {projects.map(p => <ProjectCard key={p.name} p={p} />)}
+        </div>
+
+        <h3 style={{ fontFamily: syne, fontSize: 30, fontWeight: 800, color: C.text, marginBottom: 8 }}>Mini Projects</h3>
+        <p style={{ fontFamily: dm, fontSize: 14, color: C.muted, marginBottom: 40 }}>Smaller experiments and learning projects</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 20 }}>
+          {miniProjects.map(mp => (
+            <a key={mp.name} href={mp.github} target="_blank" rel="noopener noreferrer" style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: 26, textDecoration: "none", display: "flex", flexDirection: "column", gap: 16, transition: "transform 0.3s, box-shadow 0.3s" }}
+              onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.boxShadow = "0 16px 40px rgba(0,212,255,0.07)"; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = "none"; e.currentTarget.style.boxShadow = "none"; }}
+            >
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontSize: 34 }}>{mp.icon}</span>
+                <span style={{ fontSize: 18, color: C.muted }}>↗</span>
+              </div>
+              <div>
+                <h4 style={{ fontFamily: syne, fontSize: 16, fontWeight: 700, color: C.text, marginBottom: 8 }}>{mp.name}</h4>
+                <p style={{ fontFamily: dm, fontSize: 12, lineHeight: 1.65, color: C.muted }}>{mp.description}</p>
+              </div>
+              {/* Mini tech tags with explicit flex */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "auto" }}>
+                {mp.tech.map(t => (
+                  <span key={t} className="mini-tech-tag">{t}</span>
+                ))}
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section id="contact" style={{ padding: "110px 0", background: C.bg, position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", width: 600, height: 600, top: "50%", left: "50%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: C.accent2, filter: "blur(130px)", opacity: 0.07, pointerEvents: "none" }} />
+      <div style={{ maxWidth: 680, margin: "0 auto", padding: "0 32px", textAlign: "center", position: "relative", zIndex: 1 }}>
+        <div style={{ width: 48, height: 3, background: `linear-gradient(90deg, ${C.accent}, ${C.accent2})`, borderRadius: 2, margin: "0 auto 16px" }} />
+        <p style={{ fontFamily: dm, fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", color: C.accent, textTransform: "uppercase", marginBottom: 22 }}>Let's Talk</p>
+        <h2 style={{ fontFamily: syne, fontSize: "clamp(38px,5vw,62px)", fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 24, lineHeight: 1.1 }}>
+          <span style={{ color: C.text }}>Got a project</span><br />
+          <span className="gradient-text">in mind?</span>
+        </h2>
+        <p style={{ fontFamily: dm, fontSize: 15, lineHeight: 1.8, color: C.muted, maxWidth: 460, margin: "0 auto 48px" }}>
+          Open to new opportunities and collaborations. Whether a full-time role, freelance project, or just a chat — I'd love to hear from you.
+        </p>
+        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap", marginBottom: 52 }}>
+          <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL ?? "rishikt8465@gmail.com"}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>Send an Email →</a>
+          <a href={`tel:${process.env.NEXT_PUBLIC_PHONE ?? "+919567869213"}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", textDecoration: "none" }}>Call Me</a>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+          {[
+            { label: "Email",    value: process.env.NEXT_PUBLIC_EMAIL ?? "rishikt8465@gmail.com",  href: `mailto:${process.env.NEXT_PUBLIC_EMAIL ?? "rishikt8465@gmail.com"}` },
+            { label: "Phone",   value: `+${process.env.NEXT_PUBLIC_PHONE ?? "91 9567869213"}`,    href: `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+919567869213"}` },
+            { label: "Location",value: "Kerala, India", href: "#" },
+          ].map(c => (
+            <a key={c.label} href={c.href} style={{ padding: "20px 16px", borderRadius: 16, background: C.surface, border: `1px solid ${C.border}`, textAlign: "center", textDecoration: "none" }}>
+              <p style={{ fontFamily: dm, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.accent, textTransform: "uppercase", marginBottom: 8 }}>{c.label}</p>
+              <p style={{ fontFamily: dm, fontSize: 12, fontWeight: 500, color: C.text, wordBreak: "break-word" }}>{c.value}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer style={{ padding: "28px 24px", textAlign: "center", borderTop: `1px solid ${C.border}`, background: C.bg }}>
+      <p style={{ fontFamily: dm, fontSize: 12, color: C.muted }}>© {new Date().getFullYear()} Rishikesh K T — Built with Next.js & TypeScript</p>
+    </footer>
+  );
+}
+
+export default function Home() {
+  return (
+    <>
+      <Nav />
+      <main>
+        <Hero />
+        <Skills />
+        <Experience />
+        <Projects />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}
