@@ -37,6 +37,20 @@ const experience = [
 
 const projects = [
   {
+    name: "THREADCO",
+    subtitle: "Clothing E-Commerce Platform",
+    description: "A full-featured modern clothing e-commerce web platform designed for seamless shopping experience, product catalog navigation, and secure checkout workflows.",
+    tech: ["React", "Next.js", "Node.js", "Express", "MongoDB", "Tailwind CSS"],
+    features: [
+      "Dynamic clothing product catalog & category filtering",
+      "Interactive cart, checkout & user management",
+      "Responsive, modern storefront design with smooth UI transitions",
+    ],
+    live: process.env.NEXT_PUBLIC_THREADCO_LIVE_URL,
+    github: process.env.NEXT_PUBLIC_THREADCO_GITHUB_URL,
+    color: "#ec4899", icon: "🛍️",
+  },
+  {
     name: "ELEARN",
     subtitle: "Learning Platform",
     description: "A scalable full-stack learning platform offering video-based courses, live tutor interaction, and personalized progress tracking with real-time communication.",
@@ -47,9 +61,51 @@ const projects = [
       "Stripe payment processing with transactional workflows",
       "Course management, enrollment, reviews & progress tracking",
     ],
-    live: process.env.NEXT_PUBLIC_ELEARN_LIVE_URL ?? "#",
-    github: process.env.NEXT_PUBLIC_ELEARN_GITHUB_URL ?? "#",
+    live: process.env.NEXT_PUBLIC_ELEARN_LIVE_URL,
+    github: process.env.NEXT_PUBLIC_ELEARN_GITHUB_URL,
     color: "#00d4ff", icon: "🎓",
+  },
+  {
+    name: "Blossom Makeup Studio",
+    subtitle: "Professional Beauty & Makeup Website",
+    description: "An elegant, high-conversion website for Blossom Makeup Studio highlighting bridal services, portfolios, client testimonials, and direct service inquiries.",
+    tech: ["React", "JavaScript", "CSS3", "HTML5"],
+    features: [
+      "Visual gallery portfolio showcasing beauty transformations",
+      "Detailed service menu & appointment inquiry integration",
+      "Fully responsive luxury design tailored for mobile & desktop",
+    ],
+    live: process.env.NEXT_PUBLIC_BLOSSOM_LIVE_URL,
+    github: process.env.NEXT_PUBLIC_BLOSSOM_GITHUB_URL,
+    color: "#f43f5e", icon: "💄",
+  },
+  {
+    name: "Visit Munroe Island",
+    subtitle: "Tourism & Experience Booking Website",
+    description: "A travel & tourism platform showcasing backwater tours, homestays, canoe cruises, and authentic local experiences at Munroe Island.",
+    tech: ["React", "Next.js", "CSS3"],
+    features: [
+      "Canoe tour showcase & homestay experience packages",
+      "Direct WhatsApp / Call booking integration for travelers",
+      "Optimized performance and SEO for local tourism discovery",
+    ],
+    live: process.env.NEXT_PUBLIC_VISIT_MUNROE_LIVE_URL,
+    github: process.env.NEXT_PUBLIC_VISIT_MUNROE_GITHUB_URL,
+    color: "#10b981", icon: "🌴",
+  },
+  {
+    name: "The Royal Island",
+    subtitle: "Resort & Retreat Hospitality Website",
+    description: "A premium hospitality website tailored for The Royal Island resort, spotlighting luxury stay options, amenities, backwater activities, and room reservations.",
+    tech: ["React", "JavaScript", "Tailwind CSS"],
+    features: [
+      "Luxury room showcases and resort property highlights",
+      "Interactive booking inquiries & location guide",
+      "Sleek responsive design tailored for high-end hospitality branding",
+    ],
+    live: process.env.NEXT_PUBLIC_ROYAL_ISLAND_LIVE_URL,
+    github: process.env.NEXT_PUBLIC_ROYAL_ISLAND_GITHUB_URL,
+    color: "#8b5cf6", icon: "🏖️",
   },
   {
     name: "GEAR4RIDERS",
@@ -62,8 +118,8 @@ const projects = [
       "Multi-payment: COD, Razorpay, wallet transactions",
       "Coupon system, referral program, return/refund workflows",
     ],
-    live: process.env.NEXT_PUBLIC_GEAR4RIDERS_LIVE_URL ?? "#",
-    github: process.env.NEXT_PUBLIC_GEAR4RIDERS_GITHUB_URL ?? "#",
+    live: process.env.NEXT_PUBLIC_GEAR4RIDERS_LIVE_URL,
+    github: process.env.NEXT_PUBLIC_GEAR4RIDERS_GITHUB_URL,
     color: "#f59e0b", icon: "🏍️",
   },
 ];
@@ -89,29 +145,47 @@ function SectionHeader({ eyebrow, title, highlight }: { eyebrow: string; title: 
 
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", fn);
     return () => window.removeEventListener("scroll", fn);
   }, []);
+  const links = ["About", "Skills", "Experience", "Projects", "Contact"];
   return (
     <nav style={{
       position: "fixed", top: 0, left: 0, right: 0, zIndex: 100,
       background: scrolled ? "rgba(5,8,16,0.96)" : "transparent",
       backdropFilter: scrolled ? "blur(20px)" : "none",
-      borderBottom: scrolled ? `1px solid ${C.border}` : "none",
+      borderBottom: scrolled ? "1px solid #1a2540" : "none",
       transition: "all 0.3s",
     }}>
-      <div style={{ maxWidth: 1152, margin: "0 auto", padding: "16px 32px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontFamily: syne, fontSize: 22, fontWeight: 800, color: C.accent }}>RKT<span style={{ color: C.text }}>.</span></span>
-        <div style={{ display: "flex", gap: 36, alignItems: "center" }}>
-          {["About", "Skills", "Experience", "Projects", "Contact"].map(l => (
-            <a key={l} href={`#${l.toLowerCase()}`} style={{ color: C.muted, fontFamily: dm, fontSize: 14, fontWeight: 500, textDecoration: "none", transition: "color 0.2s" }}
-              onMouseEnter={e => (e.currentTarget.style.color = C.accent)}
-              onMouseLeave={e => (e.currentTarget.style.color = C.muted)}>{l}</a>
+      <div className="r-nav-inner">
+        <span style={{ fontFamily: syne, fontSize: 22, fontWeight: 800, color: "#00d4ff" }}>RKT<span style={{ color: "#e8edf5" }}>.</span></span>
+        {/* Desktop links */}
+        <div className="r-nav-links">
+          {links.map(l => (
+            <a key={l} href={`#${l.toLowerCase()}`} style={{ color: "#8892a4", fontFamily: dm, fontSize: 14, fontWeight: 500, textDecoration: "none", transition: "color 0.2s" }}
+              onMouseEnter={e => (e.currentTarget.style.color = "#00d4ff")}
+              onMouseLeave={e => (e.currentTarget.style.color = "#8892a4")}>{l}</a>
           ))}
-          <a href="mailto:rishikt8465@gmail.com" style={{ padding: "9px 22px", borderRadius: 999, fontFamily: dm, fontSize: 13, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>Hire Me</a>
+          {process.env.NEXT_PUBLIC_EMAIL && (
+            <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL}`} style={{ padding: "9px 22px", borderRadius: 999, fontFamily: dm, fontSize: 13, fontWeight: 600, background: "linear-gradient(135deg, #00d4ff, #7c3aed)", color: "#fff", textDecoration: "none" }}>Hire Me</a>
+          )}
         </div>
+        {/* Hamburger */}
+        <button className="r-hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+          {menuOpen ? "✕" : "☰"}
+        </button>
+      </div>
+      {/* Mobile menu */}
+      <div className={`r-mobile-menu${menuOpen ? " open" : ""}`} style={{ background: "rgba(5,8,16,0.98)", borderTop: "1px solid #1a2540" }}>
+        {links.map(l => (
+          <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{l}</a>
+        ))}
+        {process.env.NEXT_PUBLIC_EMAIL && (
+          <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL}`} style={{ color: "#00d4ff", fontWeight: 600, borderBottom: "none", padding: "14px 24px 20px" }} onClick={() => setMenuOpen(false)}>Hire Me →</a>
+        )}
       </div>
     </nav>
   );
@@ -141,10 +215,10 @@ function Hero() {
           </div>
           <div style={{ display: "flex", gap: 28 }}>
             {[
-            { l: "GitHub", h: process.env.NEXT_PUBLIC_GITHUB_URL ?? "#" },
-            { l: "LinkedIn", h: process.env.NEXT_PUBLIC_LINKEDIN_URL ?? "#" },
-            { l: `+${process.env.NEXT_PUBLIC_PHONE ?? "91 9567869213"}`, h: `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+919567869213"}` },
-          ].map(s => (
+              ...(process.env.NEXT_PUBLIC_GITHUB_URL ? [{ l: "GitHub", h: process.env.NEXT_PUBLIC_GITHUB_URL }] : []),
+              ...(process.env.NEXT_PUBLIC_LINKEDIN_URL ? [{ l: "LinkedIn", h: process.env.NEXT_PUBLIC_LINKEDIN_URL }] : []),
+              ...(process.env.NEXT_PUBLIC_PHONE ? [{ l: process.env.NEXT_PUBLIC_PHONE, h: `tel:${process.env.NEXT_PUBLIC_PHONE}` }] : []),
+            ].map(s => (
               <a key={s.l} href={s.h} target="_blank" rel="noopener noreferrer" style={{ fontFamily: dm, fontSize: 13, color: C.muted, textDecoration: "none", fontWeight: 500 }}
                 onMouseEnter={e => (e.currentTarget.style.color = C.accent)}
                 onMouseLeave={e => (e.currentTarget.style.color = C.muted)}>{s.l}</a>
@@ -240,13 +314,18 @@ function Experience() {
 }
 
 function ProjectCard({ p }: { p: typeof projects[0] }) {
+  const buttons = [
+    ...(p.live && p.live !== "#" ? [{ label: "Live ↗", href: p.live }] : []),
+    ...(p.github && p.github !== "#" ? [{ label: "GitHub ↗", href: p.github }] : []),
+  ];
+
   return (
     <div className="card-hover" style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, overflow: "hidden" }}>
       <div style={{ padding: 32, background: `linear-gradient(135deg, ${p.color}16, ${p.color}06)`, borderBottom: `1px solid ${C.border}` }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20 }}>
           <span style={{ fontSize: 42 }}>{p.icon}</span>
           <div style={{ display: "flex", gap: 10 }}>
-            {[{ label: "Live ↗", href: p.live }, { label: "GitHub ↗", href: p.github }].map(btn => (
+            {buttons.map(btn => (
               <a key={btn.label} href={btn.href} target="_blank" rel="noopener noreferrer" style={{ padding: "7px 15px", borderRadius: 9, fontSize: 12, fontWeight: 600, background: "rgba(255,255,255,0.1)", color: "#fff", border: "1px solid rgba(255,255,255,0.18)", textDecoration: "none", fontFamily: dm }}>{btn.label}</a>
             ))}
           </div>
@@ -329,14 +408,18 @@ function Contact() {
           Open to new opportunities and collaborations. Whether a full-time role, freelance project, or just a chat — I'd love to hear from you.
         </p>
         <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap", marginBottom: 52 }}>
-          <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL ?? "rishikt8465@gmail.com"}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>Send an Email →</a>
-          <a href={`tel:${process.env.NEXT_PUBLIC_PHONE ?? "+919567869213"}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", textDecoration: "none" }}>Call Me</a>
+          {process.env.NEXT_PUBLIC_EMAIL && (
+            <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>Send an Email →</a>
+          )}
+          {process.env.NEXT_PUBLIC_PHONE && (
+            <a href={`tel:${process.env.NEXT_PUBLIC_PHONE}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", textDecoration: "none" }}>Call Me</a>
+          )}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
           {[
-            { label: "Email",    value: process.env.NEXT_PUBLIC_EMAIL ?? "rishikt8465@gmail.com",  href: `mailto:${process.env.NEXT_PUBLIC_EMAIL ?? "rishikt8465@gmail.com"}` },
-            { label: "Phone",   value: `+${process.env.NEXT_PUBLIC_PHONE ?? "91 9567869213"}`,    href: `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+919567869213"}` },
-            { label: "Location",value: "Kerala, India", href: "#" },
+            ...(process.env.NEXT_PUBLIC_EMAIL ? [{ label: "Email", value: process.env.NEXT_PUBLIC_EMAIL, href: `mailto:${process.env.NEXT_PUBLIC_EMAIL}` }] : []),
+            ...(process.env.NEXT_PUBLIC_PHONE ? [{ label: "Phone", value: process.env.NEXT_PUBLIC_PHONE, href: `tel:${process.env.NEXT_PUBLIC_PHONE}` }] : []),
+            { label: "Location", value: "Kerala, India", href: "#" },
           ].map(c => (
             <a key={c.label} href={c.href} style={{ padding: "20px 16px", borderRadius: 16, background: C.surface, border: `1px solid ${C.border}`, textAlign: "center", textDecoration: "none" }}>
               <p style={{ fontFamily: dm, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.accent, textTransform: "uppercase", marginBottom: 8 }}>{c.label}</p>
