@@ -19,6 +19,19 @@ const skills = {
 
 const experience = [
   {
+    role: "Freelance Full-Stack Developer",
+    company: "Skillspot",
+    location: "Remote (Kannur, India)",
+    period: "Apr 2026 – Present",
+    isFreelance: true,
+    points: [
+      "Build and deploy client-facing full-stack web applications end-to-end using React.js, Node.js, MongoDB, and Next.js with responsive UI practices.",
+      "Develop SEO-friendly business and tourism websites with package listings, inquiry forms, booking workflows, and live production deployments.",
+      "Worked with ERP and billing platforms, building and integrating modules for invoicing, billing, and business process management for clients.",
+      "Work directly with clients to gather requirements, design user flows, implement features, handle feedback, and maintain live applications.",
+    ],
+  },
+  {
     role: "Software Engineer",
     company: "Packapeer Academy Pvt. Ltd.",
     location: "Bangalore",
@@ -78,6 +91,7 @@ const projects = [
     live: process.env.NEXT_PUBLIC_BLOSSOM_LIVE_URL,
     github: process.env.NEXT_PUBLIC_BLOSSOM_GITHUB_URL,
     color: "#f43f5e", icon: "💄",
+    isFreelance: true,
   },
   {
     name: "Visit Munroe Island",
@@ -92,6 +106,7 @@ const projects = [
     live: process.env.NEXT_PUBLIC_VISIT_MUNROE_LIVE_URL,
     github: process.env.NEXT_PUBLIC_VISIT_MUNROE_GITHUB_URL,
     color: "#10b981", icon: "🌴",
+    isFreelance: true,
   },
   {
     name: "The Royal Island",
@@ -106,6 +121,7 @@ const projects = [
     live: process.env.NEXT_PUBLIC_ROYAL_ISLAND_LIVE_URL,
     github: process.env.NEXT_PUBLIC_ROYAL_ISLAND_GITHUB_URL,
     color: "#8b5cf6", icon: "🏖️",
+    isFreelance: true,
   },
   {
     name: "GEAR4RIDERS",
@@ -280,32 +296,37 @@ function Skills() {
 }
 
 function Experience() {
+  const showFreelanceExp = process.env.NEXT_PUBLIC_SHOW_FREELANCE_EXPERIENCE !== "false";
+  const filteredExperience = experience.filter(job => !job.isFreelance || showFreelanceExp);
+
   return (
     <section id="experience" style={{ padding: "100px 0", background: C.bg, position: "relative", overflow: "hidden" }}>
       <div style={{ position: "absolute", width: 500, height: 500, bottom: "-150px", left: "-150px", borderRadius: "50%", background: C.accent, filter: "blur(120px)", opacity: 0.05, pointerEvents: "none" }} />
       <div style={{ maxWidth: 1152, margin: "0 auto", padding: "0 32px" }}>
         <SectionHeader eyebrow="Where I've Worked" title="Work" highlight="Experience" />
-        {experience.map(job => (
-          <div key={job.company} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "44px 44px 44px 48px", position: "relative", overflow: "hidden" }}>
-            <div style={{ position: "absolute", top: 0, left: 0, width: 4, height: "100%", background: `linear-gradient(180deg, ${C.accent}, ${C.accent2})`, borderRadius: "20px 0 0 20px" }} />
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 32, gap: 16, flexWrap: "wrap" }}>
-              <div>
-                <h3 style={{ fontFamily: syne, fontSize: 26, fontWeight: 800, color: C.text, marginBottom: 6 }}>{job.role}</h3>
-                <p style={{ fontFamily: dm, fontSize: 15, fontWeight: 600, color: C.accent, marginBottom: 4 }}>{job.company}</p>
-                <p style={{ fontFamily: dm, fontSize: 13, color: C.muted }}>{job.location}</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+          {filteredExperience.map(job => (
+            <div key={job.company} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "44px 44px 44px 48px", position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", top: 0, left: 0, width: 4, height: "100%", background: `linear-gradient(180deg, ${C.accent}, ${C.accent2})`, borderRadius: "20px 0 0 20px" }} />
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 32, gap: 16, flexWrap: "wrap" }}>
+                <div>
+                  <h3 style={{ fontFamily: syne, fontSize: 26, fontWeight: 800, color: C.text, marginBottom: 6 }}>{job.role}</h3>
+                  <p style={{ fontFamily: dm, fontSize: 15, fontWeight: 600, color: C.accent, marginBottom: 4 }}>{job.company}</p>
+                  <p style={{ fontFamily: dm, fontSize: 13, color: C.muted }}>{job.location}</p>
+                </div>
+                <span style={{ padding: "8px 20px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.22)", color: C.accent, fontFamily: dm, whiteSpace: "nowrap" }}>{job.period}</span>
               </div>
-              <span style={{ padding: "8px 20px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.22)", color: C.accent, fontFamily: dm, whiteSpace: "nowrap" }}>{job.period}</span>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {job.points.map((p, i) => (
+                  <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: i < job.points.length - 1 ? 14 : 0 }}>
+                    <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.accent, flexShrink: 0, marginTop: 8 }} />
+                    <span style={{ fontFamily: dm, fontSize: 14, lineHeight: 1.75, color: C.muted }}>{p}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {job.points.map((p, i) => (
-                <li key={i} style={{ display: "flex", gap: 14, alignItems: "flex-start", marginBottom: i < job.points.length - 1 ? 14 : 0 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.accent, flexShrink: 0, marginTop: 8 }} />
-                  <span style={{ fontFamily: dm, fontSize: 14, lineHeight: 1.75, color: C.muted }}>{p}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -353,12 +374,15 @@ function ProjectCard({ p }: { p: typeof projects[0] }) {
 }
 
 function Projects() {
+  const showFreelanceProjects = process.env.NEXT_PUBLIC_SHOW_FREELANCE_PROJECTS !== "false";
+  const filteredProjects = projects.filter(p => !p.isFreelance || showFreelanceProjects);
+
   return (
     <section id="projects" style={{ padding: "100px 0", background: C.bg2 }}>
       <div style={{ maxWidth: 1152, margin: "0 auto", padding: "0 32px" }}>
         <SectionHeader eyebrow="What I've Built" title="Featured" highlight="Projects" />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(500px, 1fr))", gap: 32, marginBottom: 88 }}>
-          {projects.map(p => <ProjectCard key={p.name} p={p} />)}
+          {filteredProjects.map(p => <ProjectCard key={p.name} p={p} />)}
         </div>
 
         <h3 style={{ fontFamily: syne, fontSize: 30, fontWeight: 800, color: C.text, marginBottom: 8 }}>Mini Projects</h3>
