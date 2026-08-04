@@ -377,6 +377,7 @@ function Projects() {
   const showFreelanceProjects = process.env.NEXT_PUBLIC_SHOW_FREELANCE_PROJECTS !== "false";
   const filteredProjects = projects.filter(p => !p.isFreelance || showFreelanceProjects);
 
+  
   return (
     <section id="projects" style={{ padding: "100px 0", background: C.bg2 }}>
       <div style={{ maxWidth: 1152, margin: "0 auto", padding: "0 32px" }}>
