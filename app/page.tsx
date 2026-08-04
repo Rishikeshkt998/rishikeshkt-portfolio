@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 const C = {
   bg: "#050810", bg2: "#080d1a", surface: "#0d1526", border: "#1a2540",
@@ -143,7 +143,7 @@ function SectionHeader({ eyebrow, title, highlight }: { eyebrow: string; title: 
   );
 }
 
-function Nav() {
+function Nav({ onOpenModal }: { onOpenModal: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -169,9 +169,7 @@ function Nav() {
               onMouseEnter={e => (e.currentTarget.style.color = "#00d4ff")}
               onMouseLeave={e => (e.currentTarget.style.color = "#8892a4")}>{l}</a>
           ))}
-          {process.env.NEXT_PUBLIC_EMAIL && (
-            <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL}`} style={{ padding: "9px 22px", borderRadius: 999, fontFamily: dm, fontSize: 13, fontWeight: 600, background: "linear-gradient(135deg, #00d4ff, #7c3aed)", color: "#fff", textDecoration: "none" }}>Hire Me</a>
-          )}
+          <button onClick={onOpenModal} style={{ padding: "9px 22px", borderRadius: 999, fontFamily: dm, fontSize: 13, fontWeight: 600, background: "linear-gradient(135deg, #00d4ff, #7c3aed)", color: "#fff", border: "none", cursor: "pointer" }}>Hire Me</button>
         </div>
         {/* Hamburger */}
         <button className="r-hamburger" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
@@ -183,15 +181,13 @@ function Nav() {
         {links.map(l => (
           <a key={l} href={`#${l.toLowerCase()}`} onClick={() => setMenuOpen(false)}>{l}</a>
         ))}
-        {process.env.NEXT_PUBLIC_EMAIL && (
-          <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL}`} style={{ color: "#00d4ff", fontWeight: 600, borderBottom: "none", padding: "14px 24px 20px" }} onClick={() => setMenuOpen(false)}>Hire Me →</a>
-        )}
+        <button onClick={() => { setMenuOpen(false); onOpenModal(); }} style={{ color: "#00d4ff", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: "14px 24px 20px", fontFamily: dm, fontSize: 14, textAlign: "left" }}>Hire Me →</button>
       </div>
     </nav>
   );
 }
 
-function Hero() {
+function Hero({ onOpenModal }: { onOpenModal: () => void }) {
   return (
     <section id="about" className="hero-grid" style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", overflow: "hidden", background: C.bg }}>
       {/* Orbs */}
@@ -211,7 +207,9 @@ function Hero() {
           </p>
           <div style={{ display: "flex", gap: 16, marginBottom: 40, flexWrap: "wrap" }}>
             <a href="#projects" style={{ padding: "13px 30px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>View Projects →</a>
-            <a href="#contact" style={{ padding: "13px 30px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", textDecoration: "none" }}>Get In Touch</a>
+            <button onClick={onOpenModal} style={{ padding: "13px 30px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", cursor: "pointer", transition: "border-color 0.2s" }}
+              onMouseEnter={e => e.currentTarget.style.borderColor = C.accent}
+              onMouseLeave={e => e.currentTarget.style.borderColor = C.border}>Get In Touch</button>
           </div>
           <div style={{ display: "flex", gap: 28 }}>
             {[
@@ -393,40 +391,224 @@ function Projects() {
   );
 }
 
-function Contact() {
+/* ─── Contact Modal ─────────────────────────────────── */
+function ContactModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errMsg, setErrMsg] = useState("");
+
+  // Close on Escape key
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    if (open) window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+
+  // Lock body scroll when modal is open
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  }, []);
+
+  const handleSubmit = async (type: "email" | "hire", e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setErrMsg("All fields are required.");
+      setStatus("error");
+      return;
+    }
+    setStatus("loading");
+    setErrMsg("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, type }),
+      });
+      if (!res.ok) throw new Error("failed");
+      setStatus("success");
+      setForm({ name: "", email: "", message: "" });
+    } catch {
+      setErrMsg("Something went wrong. Please try again.");
+      setStatus("error");
+    }
+  };
+
+  const handleClose = () => {
+    setStatus("idle");
+    setErrMsg("");
+    onClose();
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: "100%", padding: "13px 16px", borderRadius: 12,
+    background: "rgba(5,8,16,0.6)", border: `1px solid ${C.border}`,
+    color: C.text, fontFamily: dm, fontSize: 14, outline: "none",
+    boxSizing: "border-box", transition: "border-color 0.2s",
+  };
+
+  if (!open) return null;
+
+  return (
+    <div
+      onClick={handleClose}
+      style={{
+        position: "fixed", inset: 0, zIndex: 999,
+        background: "rgba(5,8,16,0.75)",
+        backdropFilter: "blur(12px)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        padding: "20px",
+        animation: "fadeIn 0.2s ease",
+      }}
+    >
+      <div
+        onClick={e => e.stopPropagation()}
+        style={{
+          width: "100%", maxWidth: 560,
+          background: "rgba(13,21,38,0.95)",
+          border: `1px solid ${C.border}`,
+          borderRadius: 24,
+          padding: "40px",
+          position: "relative",
+          boxShadow: "0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,212,255,0.08)",
+          animation: "scaleIn 0.25s cubic-bezier(0.34,1.56,0.64,1)",
+          maxHeight: "90vh",
+          overflowY: "auto",
+        }}
+      >
+        {/* Close button */}
+        <button onClick={handleClose} style={{
+          position: "absolute", top: 18, right: 18,
+          width: 32, height: 32, borderRadius: "50%",
+          background: "rgba(255,255,255,0.06)", border: `1px solid ${C.border}`,
+          color: C.muted, fontSize: 16, cursor: "pointer",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          lineHeight: 1, transition: "all 0.2s",
+        }}
+          onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.12)"; e.currentTarget.style.color = C.text; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.06)"; e.currentTarget.style.color = C.muted; }}
+        >✕</button>
+
+        {/* Modal header */}
+        <div style={{ marginBottom: 32 }}>
+          <div style={{ width: 36, height: 3, background: `linear-gradient(90deg, ${C.accent}, ${C.accent2})`, borderRadius: 2, marginBottom: 14 }} />
+          <h2 style={{ fontFamily: syne, fontSize: 26, fontWeight: 800, color: C.text, marginBottom: 6, letterSpacing: "-0.02em" }}>
+            Let&apos;s <span className="gradient-text">Work Together</span>
+          </h2>
+          <p style={{ fontFamily: dm, fontSize: 13, color: C.muted, lineHeight: 1.6 }}>
+            Fill in the details below and I&apos;ll get back to you as soon as possible.
+          </p>
+        </div>
+
+        {status === "success" ? (
+          <div style={{ textAlign: "center", padding: "40px 20px" }}>
+            <div style={{ fontSize: 52, marginBottom: 16 }}>🎉</div>
+            <h3 style={{ fontFamily: syne, fontSize: 22, fontWeight: 700, color: C.text, marginBottom: 10 }}>Message Sent!</h3>
+            <p style={{ fontFamily: dm, fontSize: 14, color: C.muted, marginBottom: 28, lineHeight: 1.7 }}>
+              Thanks for reaching out. I&apos;ll review your message and get back to you soon.
+            </p>
+            <button onClick={handleClose} style={{ padding: "12px 32px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", border: "none", cursor: "pointer" }}>
+              Close
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={e => handleSubmit("email", e)}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
+              <div>
+                <label style={{ fontFamily: dm, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.accent, textTransform: "uppercase", display: "block", marginBottom: 8 }}>Name</label>
+                <input name="name" value={form.name} onChange={handleChange} placeholder="Your name" required style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = C.accent}
+                  onBlur={e => e.target.style.borderColor = C.border} />
+              </div>
+              <div>
+                <label style={{ fontFamily: dm, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.accent, textTransform: "uppercase", display: "block", marginBottom: 8 }}>Email</label>
+                <input name="email" type="email" value={form.email} onChange={handleChange} placeholder="your@email.com" required style={inputStyle}
+                  onFocus={e => e.target.style.borderColor = C.accent}
+                  onBlur={e => e.target.style.borderColor = C.border} />
+              </div>
+            </div>
+            <div style={{ marginBottom: 20 }}>
+              <label style={{ fontFamily: dm, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.accent, textTransform: "uppercase", display: "block", marginBottom: 8 }}>Message</label>
+              <textarea name="message" value={form.message} onChange={handleChange}
+                placeholder="Tell me about your project or opportunity..." required rows={4}
+                style={{ ...inputStyle, resize: "vertical", minHeight: 110 }}
+                onFocus={e => e.target.style.borderColor = C.accent}
+                onBlur={e => e.target.style.borderColor = C.border} />
+            </div>
+
+            {status === "error" && (
+              <div style={{ padding: "11px 16px", borderRadius: 10, background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.25)", color: "#f87171", fontFamily: dm, fontSize: 13, marginBottom: 18, textAlign: "center" }}>
+                ✗ {errMsg}
+              </div>
+            )}
+
+            <div style={{ display: "flex", gap: 10 }}>
+              <button type="submit" disabled={status === "loading"}
+                style={{ flex: 1, padding: "13px 20px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", border: "none", cursor: status === "loading" ? "not-allowed" : "pointer", opacity: status === "loading" ? 0.7 : 1, transition: "opacity 0.2s" }}>
+                {status === "loading" ? "Sending…" : "Send Message →"}
+              </button>
+              <button type="button" disabled={status === "loading"}
+                onClick={() => handleSubmit("hire")}
+                style={{ flex: 1, padding: "13px 20px", borderRadius: 999, fontFamily: dm, fontSize: 14, fontWeight: 600, background: "transparent", color: C.text, border: `1px solid ${C.border}`, cursor: status === "loading" ? "not-allowed" : "pointer", opacity: status === "loading" ? 0.7 : 1, transition: "all 0.2s" }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = C.accent2; e.currentTarget.style.color = C.accent2; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.color = C.text; }}>
+                Hire Me ✦
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Contact section (info only, triggers modal) ─── */
+function Contact({ onOpenModal }: { onOpenModal: () => void }) {
   return (
     <section id="contact" style={{ padding: "110px 0", background: C.bg, position: "relative", overflow: "hidden" }}>
       <div style={{ position: "absolute", width: 600, height: 600, top: "50%", left: "50%", transform: "translate(-50%,-50%)", borderRadius: "50%", background: C.accent2, filter: "blur(130px)", opacity: 0.07, pointerEvents: "none" }} />
-      <div style={{ maxWidth: 680, margin: "0 auto", padding: "0 32px", textAlign: "center", position: "relative", zIndex: 1 }}>
+      <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 32px", position: "relative", zIndex: 1, textAlign: "center" }}>
+
         <div style={{ width: 48, height: 3, background: `linear-gradient(90deg, ${C.accent}, ${C.accent2})`, borderRadius: 2, margin: "0 auto 16px" }} />
-        <p style={{ fontFamily: dm, fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", color: C.accent, textTransform: "uppercase", marginBottom: 22 }}>Let's Talk</p>
-        <h2 style={{ fontFamily: syne, fontSize: "clamp(38px,5vw,62px)", fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 24, lineHeight: 1.1 }}>
+        <p style={{ fontFamily: dm, fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", color: C.accent, textTransform: "uppercase", marginBottom: 22 }}>Let&apos;s Talk</p>
+        <h2 style={{ fontFamily: syne, fontSize: "clamp(38px,5vw,62px)", fontWeight: 800, letterSpacing: "-0.03em", marginBottom: 20, lineHeight: 1.1 }}>
           <span style={{ color: C.text }}>Got a project</span><br />
           <span className="gradient-text">in mind?</span>
         </h2>
         <p style={{ fontFamily: dm, fontSize: 15, lineHeight: 1.8, color: C.muted, maxWidth: 460, margin: "0 auto 48px" }}>
-          Open to new opportunities and collaborations. Whether a full-time role, freelance project, or just a chat — I'd love to hear from you.
+          Open to new opportunities and collaborations. Whether a full-time role, freelance project, or just a chat — I&apos;d love to hear from you.
         </p>
-        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap", marginBottom: 52 }}>
-          {process.env.NEXT_PUBLIC_EMAIL && (
-            <a href={`mailto:${process.env.NEXT_PUBLIC_EMAIL}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", textDecoration: "none" }}>Send an Email →</a>
-          )}
-          {process.env.NEXT_PUBLIC_PHONE && (
-            <a href={`tel:${process.env.NEXT_PUBLIC_PHONE}`} style={{ padding: "14px 34px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, border: `1px solid ${C.border}`, color: C.text, background: "rgba(255,255,255,0.02)", textDecoration: "none" }}>Call Me</a>
-          )}
+
+        {/* CTA Buttons */}
+        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap", marginBottom: 56 }}>
+          <button onClick={onOpenModal}
+            style={{ padding: "14px 36px", borderRadius: 999, fontFamily: dm, fontSize: 15, fontWeight: 600, background: `linear-gradient(135deg, ${C.accent}, ${C.accent2})`, color: "#fff", border: "none", cursor: "pointer", transition: "opacity 0.2s" }}
+            onMouseEnter={e => e.currentTarget.style.opacity = "0.85"}
+            onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
+            Send a Message →
+          </button>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
+
+        {/* Info cards */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, maxWidth: 720, margin: "0 auto" }}>
           {[
             ...(process.env.NEXT_PUBLIC_EMAIL ? [{ label: "Email", value: process.env.NEXT_PUBLIC_EMAIL, href: `mailto:${process.env.NEXT_PUBLIC_EMAIL}` }] : []),
             ...(process.env.NEXT_PUBLIC_PHONE ? [{ label: "Phone", value: process.env.NEXT_PUBLIC_PHONE, href: `tel:${process.env.NEXT_PUBLIC_PHONE}` }] : []),
             { label: "Location", value: "Kerala, India", href: "#" },
           ].map(c => (
-            <a key={c.label} href={c.href} style={{ padding: "20px 16px", borderRadius: 16, background: C.surface, border: `1px solid ${C.border}`, textAlign: "center", textDecoration: "none" }}>
+            <a key={c.label} href={c.href} style={{ padding: "20px 16px", borderRadius: 16, background: C.surface, border: `1px solid ${C.border}`, textAlign: "center", textDecoration: "none", transition: "border-color 0.2s" }}
+              onMouseEnter={e => e.currentTarget.style.borderColor = C.accent}
+              onMouseLeave={e => e.currentTarget.style.borderColor = C.border}>
               <p style={{ fontFamily: dm, fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", color: C.accent, textTransform: "uppercase", marginBottom: 8 }}>{c.label}</p>
               <p style={{ fontFamily: dm, fontSize: 12, fontWeight: 500, color: C.text, wordBreak: "break-word" }}>{c.value}</p>
             </a>
           ))}
         </div>
+
       </div>
     </section>
   );
@@ -435,23 +617,29 @@ function Contact() {
 function Footer() {
   return (
     <footer style={{ padding: "28px 24px", textAlign: "center", borderTop: `1px solid ${C.border}`, background: C.bg }}>
-      <p style={{ fontFamily: dm, fontSize: 12, color: C.muted }}>© {new Date().getFullYear()} Rishikesh K T — Built with Next.js & TypeScript</p>
+      <p style={{ fontFamily: dm, fontSize: 12, color: C.muted }}>© {new Date().getFullYear()} Rishikesh K T — Built with Next.js &amp; TypeScript</p>
     </footer>
   );
 }
 
 export default function Home() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const openModal = useCallback(() => setModalOpen(true), []);
+  const closeModal = useCallback(() => setModalOpen(false), []);
+
   return (
     <>
-      <Nav />
+      <Nav onOpenModal={openModal} />
       <main>
-        <Hero />
+        <Hero onOpenModal={openModal} />
         <Skills />
         <Experience />
         <Projects />
-        <Contact />
+        <Contact onOpenModal={openModal} />
       </main>
       <Footer />
+      <ContactModal open={modalOpen} onClose={closeModal} />
     </>
   );
 }
+
